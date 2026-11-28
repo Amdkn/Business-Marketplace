@@ -37,3 +37,28 @@ GitHub Actions run [45856152162](https://github.com/Amdkn/Business-Marketplace/a
 Latest branch head `b7c2b29` now has a READY Vercel Preview with full hosted verify (548/548 tests, app/API typechecks, Vite build, 102/102 runtime benchmarks). Do not interpret Preview readiness or CI success as authenticated browser acceptance. The current hosted tenant remains one real user/org/workspace membership chain; do not create another tenant for test convenience.
 
 Migration source accounting is intentionally conservative: 69 cloud migration-ledger entries versus 68 exact executable repository migration sources. A catalog-derived reconstruction exists for the historical RLS ACL migration, but it is not represented as byte-identical recovery of the original SQL. Preserve that exception until exact provenance is available.
+
+## Verification refresh — 2026-11-28 (audit Postgres direct, Capitaine)
+
+**Source :** audit en lecture seule mené par le Capitaine directement sur Postgres (`swegnrvaxxgfrnshdpxx`), 2026-11-28. A0 n'a pas re-vérifié en base (aucune clé service Marketplace enregistrée — la connexion Supabase de Muse détient la clé anon d'Agent OS Backend uniquement) ; en revanche les UUID organisation, utilisateur et client A correspondent exactement aux valeurs vérifiées dans le navigateur le 2026-11-27.
+
+**Tenant A — chaîne `create_tenant` prouvée de bout en bout :**
+- `auth.users` : `12e85d8e-64e1-4de3-a161-993034de62ce` (`day1-tenant-a-20261127@example.test`, confirmé à `02:08:39 UTC`).
+- `identity.organizations` : `b2aeb721-a2ff-4e86-83dd-e562c15c60f8` (`USR_12E85D8E64E14DE3A1619930`, nom `Day1 Tenant A Workspace`), membership `ACTIVE`, rôle `B1_CEO`.
+- `enterprise.workspaces` : `f863c616-b137-4fed-9f91-e9f5f2bc3d05` (`main`, `Main Workspace`), `workspace_role = OWNER`, membership `ACTIVE`.
+- Tenant initial (`amdkn777@gmail.com`) intact — passage propre de 1 → 2 tenants sans doublon.
+- `enterprise.structure_installation_events` : 19 événements (workspace + 1 domaine + 17 holons).
+
+**CRUD prouvé côté serveur pour Tenant A :** `workspace_data.clients` ne contient plus qu'une seule ligne (`013ca641-8a4d-43ab-9e2f-8bfb4f48a134`, `Day1 Test Client A`, `status = active`). Client A2 (`2f1cde79…`) a bien été supprimé en base avant la perte de contrôle de l'onglet navigateur. Le cycle Create / Read / Update / Delete est donc prouvé côté serveur. **Storage confirmé vide :** 0 ligne dans `storage.objects`, 0 dans `workspace_data.documents`.
+
+**Verdict (Capitaine, 2026-11-28) : on corrige l'app d'abord — lot P0 strict uniquement, 1 patch sur PR #1.** Pas de reprise du test en DevTools (contourner le crash ou simuler une déconnexion violerait le critère E-Myth, cadrage § 6.5). Les 6 bloquants Day 1 :
+1. Bouton Déconnexion (`signOut`) absent partout dans l'UI.
+2. Crash plein écran `ResizeObserver loop completed with undelivered notifications`.
+3. Perte de `orgId` et flash login au rechargement (`Cannot write in saas mode without an active orgId`).
+4. Upload Storage privé manquant : câbler le module `Documents` vers le bucket `marketplace-documents` (`<org_id>/<workspace_id>/<fichier>`).
+5. Fausses métriques statiques de la « Vue Mobile OMK » (`4 Actifs, 3 Leads, 12 Tâches, 42k $ MRR`) + texte faux sur Workspaces (« No organization or workspace is created automatically »).
+6. Panneau Cerritos-HoloDeck qui s'ouvre seul par-dessus les boutons d'action.
+
+Les 15 autres points relevés le 2026-11-27 restent hors de ce lot et ne sont pas modifiés ici : P1 gelés (champ nom d'organisation, boutons Search / Projeter Desktop / Platform settings, tiroir, rideau Garden/Bureau Pro, UUID tronqués) et faux bugs / environnement de test (Vercel Toolbar, alerte INP 281,1 ms, `page_control_lost`, DevTools bloqué, `/api/marketplace-api` en 404 — normal : Edge Function Supabase sur `swegnrvaxxgfrnshdpxx.supabase.co/functions/v1/marketplace-api`, pas une route Vercel).
+
+**Gate Day 1 : toujours OPEN — non fermé.** Aucun code modifié par cette consignation (docs uniquement). Prochaine étape : ticket fermé de correction des 6 points P0 sur PR #1, puis relance de la preuve 2-tenants complète.

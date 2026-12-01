@@ -41,3 +41,9 @@ Garden Dashboard displays `[agents] Invalid schema: omk_internal` at business-ma
 - LD01 Liberty Ride archive root: https://drive.google.com/drive/folders/1TJ_msr26XnDKJwVKpd2R5oRZEiANCz54
 
 No external project (including Liberty Ride) is Marketplace's exclusive dogfooding client. The first client of Marketplace is **Marketplace itself**.
+
+## Google Workspace archive registry (read-back verified)
+
+- MP-CORE source registry, 2026-12-01: https://docs.google.com/document/d/13UhPm4UllaMNMmP1sHaVVgHgECA44mbuIFxv5h1kOdM/edit
+- Garden schema blocker: https://github.com/Amdkn/Business-Marketplace/issues/4
+- The registry is in the Marketplace LD01 project instance; V4–V5 and Liberty Ride originals remain in their source folders.

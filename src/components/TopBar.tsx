@@ -100,7 +100,7 @@ export function TopBar(): import('react').ReactNode {
               <Leaf className="w-3.5 h-3.5" />
             </div>
             <span className="font-bold tracking-tight text-[13px]" style={{ color: 'var(--theme-text)', fontFamily: 'var(--theme-font-display)' }}>
-              Coach OS
+              A’Space Marketplace
             </span>
           </div>
 

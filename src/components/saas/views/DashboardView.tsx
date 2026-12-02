@@ -7,7 +7,10 @@
 //   - "View Agent Directory" button now navigates to /agents (was dead).
 //   - Added <BackButton /> + EmptyState handling for clients/agents.
 
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
+import { AuthContext } from '../auth/AuthProvider';
+import { getActiveWorkspaceId } from '../lib/tenant';
+import { VpmProjectionPanel } from './VpmProjectionPanel';
 import { useNavigate } from 'react-router-dom';
 import { Card } from '../components/Card';
 import { Badge } from '../components/Badge';
@@ -31,7 +34,7 @@ interface DashboardViewProps {
   onNavigate?: (tab: string) => void;
 }
 
-export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
+const WorkspaceDashboard: React.FC<DashboardViewProps> = ({ onNavigate }) => {
   const navigate = useNavigate();
   const [clients, setClients] = useState<Client[]>([]);
   const [agents, setAgents] = useState<Agent[]>([]);
@@ -244,6 +247,20 @@ export const DashboardView: React.FC<DashboardViewProps> = ({ onNavigate }) => {
       </div>
     </div>
   );
+};
+
+// Auth hydration gates both live business data and the planning projection.
+export const DashboardView: React.FC<DashboardViewProps> = (props) => {
+  const auth = useContext(AuthContext);
+  const organizationId = auth?.user?.orgId;
+  const workspaceId = getActiveWorkspaceId();
+  if (!auth || auth.isLoading) return <p role="status">Chargement du workspace…</p>;
+  if (!auth.user || !organizationId || !workspaceId) return <p role="alert">Contexte de workspace authentifié requis.</p>;
+  const scope = auth.user.id + ':' + organizationId + ':' + workspaceId;
+  return <div key={scope} className="space-y-6">
+    <WorkspaceDashboard {...props} />
+    <VpmProjectionPanel organizationId={organizationId} workspaceId={workspaceId} />
+  </div>;
 };
 
 export default DashboardView;

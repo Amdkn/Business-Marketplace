@@ -897,7 +897,7 @@ export async function getCurrentOrgId(): Promise<string | null> {
 
 /** Hydrate one dedicated tenant table. null means local-only or no auth session;
  *  database/API failures reject so callers cannot mistake an outage for an empty list. */
-export async function hydrateCollection(collectionId: string): Promise<CmsItem[] | null> {
+export async function hydrateCollection(collectionId: string, expectedOrganizationId?: string): Promise<CmsItem[] | null> {
   const tableName = tableFor(collectionId);
   if (!tableName) return null;
   if (!supabaseConfigured) {
@@ -905,7 +905,7 @@ export async function hydrateCollection(collectionId: string): Promise<CmsItem[]
     return null;
   }
   const context = await getCurrentWorkspaceContext();
-  if (!context) return null;
+  if (!context || (expectedOrganizationId && context.organizationId !== expectedOrganizationId)) return null;
   const { data, error } = await supabase.schema('workspace_data').from(tableName)
     .select('*')
     .eq('organization_id', context.organizationId)
@@ -915,6 +915,10 @@ export async function hydrateCollection(collectionId: string): Promise<CmsItem[]
     setMode('unreachable', error);
     throw error;
   }
+  const { data: current } = await supabase.auth.getSession();
+  if (current.session?.user.id !== context.userId) return null;
+  const currentContext = await getCurrentWorkspaceContext();
+  if (!currentContext || currentContext.userId !== context.userId || currentContext.organizationId !== context.organizationId || currentContext.workspaceId !== context.workspaceId) return null;
   setMode('connected');
   return (data ?? []).map((row) => fromWorkspaceRow(collectionId, row as Record<string, unknown>));
 }

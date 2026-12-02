@@ -188,8 +188,9 @@ export default function App() {
         await ensureTenantProvisioned();
         await prepareCms();
         const scope = await verifiedOfficeScope();
-        if (cancelled) return;
-        if (canRestoreOffice(readOfficePreference(), scope)) {
+        const { data: restoredSession } = await supabase.auth.getSession();
+        if (cancelled || restoredSession.session?.user.id !== data.session.user.id) return;
+        if (scope && scope.userId === data.session.user.id && useTenantStore.getState().activeTenantId === scope.organizationId && canRestoreOffice(readOfficePreference(), scope)) {
           useShellStore.getState().toggleSaasOverlay(true);
           setSurface('business-office');
         } else {

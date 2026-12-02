@@ -1412,6 +1412,18 @@ async function transitionOrder(user: User, body: Record<string, unknown>) {
   });
 }
 
+// Read-only planning projection. The actor is derived exclusively from authenticate(req).
+async function getVpmProjection(user: User, body: Record<string, unknown>) {
+  const organizationId = requiredString(body.organization_id, 'organization_id', 36);
+  const workspaceId = requiredString(body.workspace_id, 'workspace_id', 36);
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!uuidPattern.test(organizationId) || !uuidPattern.test(workspaceId)) throw new Error('Invalid VPM scope');
+  return await withServiceRole(async (tx) => {
+    const rows = await tx`SELECT integration.read_vpm_projection(${user.id}::uuid,${organizationId}::uuid,${workspaceId}::uuid) AS projection`;
+    return rows[0]?.projection;
+  });
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   try {
@@ -1446,6 +1458,7 @@ Deno.serve(async (req: Request) => {
       case 'list_workspace_agents': data = await listWorkspaceAgents(user, body); break;
       case 'revoke_agent_delegation': data = await revokeAgentDelegation(user, body); break;
       case 'list_workspace_structure': data = await listWorkspaceStructure(user, body); break;
+      case 'get_vpm_projection': data = await getVpmProjection(user, body); break;
       case 'create_workspace': data = await createWorkspace(user, body); break;
       case 'install_structure': data = await installStructure(user, body); break;
       case 'assign_installation_ownership': data = await assignInstallationOwnership(user, body); break;

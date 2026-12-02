@@ -200,7 +200,9 @@ export const useCmsStore = create<CmsState>((set, get) => ({
 
     // Best-effort persistence (Supabase side, single-tenant today).
     void upsertCollectionDef(stampedDef);
-    void hydrateCollection(stampedDef.id).then((liveItems) => {
+    // Demo rows never hydrate against a live authenticated workspace.
+    if (tenantId === TENANT_DEMO_COACH || tenantId === TENANT_DEFAULT) return;
+    void hydrateCollection(stampedDef.id, tenantId).then((liveItems) => {
       if (liveItems !== null) {
         const stamped = liveItems.map((it) => stampTenant(it, tenantId));
         set((s) => {

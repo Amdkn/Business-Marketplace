@@ -148,7 +148,7 @@ export function AuthCard({
           className="text-[26px] font-bold tracking-tight text-stone-900"
           style={{ fontFamily: 'var(--theme-font-display)' }}
         >
-          {mode === 'signup' ? 'Creer un compte Coach OS' : 'Se connecter a Coach OS'}
+          {mode === 'signup' ? 'Creer un compte A’Space Marketplace' : 'Se connecter a A’Space Marketplace'}
         </h1>
         <p className="text-sm text-stone-500">
           {mode === 'signup'

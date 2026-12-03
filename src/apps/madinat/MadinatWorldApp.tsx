@@ -60,6 +60,7 @@ export function MadinatWorldApp() {
           src={MADINAT_WORLD_URL}
           className="h-full w-full border-0"
           allow="fullscreen; gamepad"
+          sandbox="allow-scripts allow-same-origin"
           referrerPolicy="no-referrer"
         />
       </div>

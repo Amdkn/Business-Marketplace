@@ -1,9 +1,10 @@
 /** App discovery — central registration of every Coach OS app.
  *  Registration order = desktop-icon order (OMK Business OS sidebar grouping). */
-import { LayoutDashboard, UserCog, ClipboardList, Cpu, Contact, CheckSquare, Store, Boxes, Sprout, Handshake, Wallet, Scale, Settings, Compass, Shield, Wand2, Network, BrainCircuit, AppWindow, Hammer, Smartphone } from 'lucide-react';
+import { Globe2, LayoutDashboard, UserCog, ClipboardList, Cpu, Contact, CheckSquare, Store, Boxes, Sprout, Handshake, Wallet, Scale, Settings, Compass, Shield, Wand2, Network, BrainCircuit, AppWindow, Hammer, Smartphone } from 'lucide-react';
 import { registerApp } from './app-registry';
 import { seedCms } from './cms/seed';
 import { MobileBackOfficeView } from '../components/mobile/MobileBackOfficeView';
+import { MadinatWorldApp } from '../apps/madinat/MadinatWorldApp';
 
 seedCms();
 
@@ -31,6 +32,7 @@ import { OntologyApp } from '../apps/ontology/OntologyApp';
 import { CognitionApp } from '../apps/cognition/CognitionApp';
 import { creerPageEnConstruction } from '../apps/en-construction/EnConstructionApp';
 
+registerApp({ id: 'madinat-world', name: "Cité 3D · Madinat", icon: Globe2, accent: '#10b981', description: 'Madinat Solarpunk — projection spatiale de Marketplace', component: MadinatWorldApp });
 registerApp({ id: 'dashboard',   name: 'Dashboard',            icon: LayoutDashboard, accent: '#059669', description: 'Ecosystem Vitals — the home view',              component: DashboardApp });
 registerApp({ id: 'people',      name: 'People / Agents',      icon: UserCog,         accent: '#0891b2', description: 'Your team and the agents on the People domain',  component: PeopleApp });
 registerApp({ id: 'operations',  name: 'Operations',           icon: ClipboardList,   accent: '#4f46e5', description: 'Runbooks, knowledge base, incidents',            component: OperationsApp });

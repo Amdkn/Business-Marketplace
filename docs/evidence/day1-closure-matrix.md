@@ -62,3 +62,29 @@ Migration source accounting is intentionally conservative: 69 cloud migration-le
 Les 15 autres points relevés le 2026-11-27 restent hors de ce lot et ne sont pas modifiés ici : P1 gelés (champ nom d'organisation, boutons Search / Projeter Desktop / Platform settings, tiroir, rideau Garden/Bureau Pro, UUID tronqués) et faux bugs / environnement de test (Vercel Toolbar, alerte INP 281,1 ms, `page_control_lost`, DevTools bloqué, `/api/marketplace-api` en 404 — normal : Edge Function Supabase sur `swegnrvaxxgfrnshdpxx.supabase.co/functions/v1/marketplace-api`, pas une route Vercel).
 
 **Gate Day 1 : toujours OPEN — non fermé.** Aucun code modifié par cette consignation (docs uniquement). Prochaine étape : ticket fermé de correction des 6 points P0 sur PR #1, puis relance de la preuve 2-tenants complète.
+
+## Verification refresh — 2026-12-02 (retest navigateur PR #6, fermé sur verdicts prouvés)
+
+**Source :** retest navigateur authentifié mené le 2026-12-02 (17:47–18:54 EST) sur la Preview `business-marketplace-8qz5a9pwh-amd-lab.vercel.app` (déploiement `jZtLB7FbWxEsq6g5X84DCJYiuKHC`), commit `ef4b2426b75c2159a4bfed6746df6c51099f07c1`, PR #6. Rapport complet : `rapport-retest-pr6-2026-12-02.md` (archives Muse). Session fermée à la décision du Capitaine avec les seuls verdicts prouvés.
+
+**Verdicts :**
+- **Point 1 — PASS.** Connexion Google opérateur (`amdkn777@gmail.com`) : même identité, organisation « A'Space Digital Garden · ASPACE », workspace « Garden · garden », aucun doublon de tenant, aucune invite de création.
+- **Point 2a — PASS (divergence persistante).** Panneau VPM : 103 objets / 69 relations, capture `2026-12-02T09:52:38.130194+00:00`, SHA-256 `395580b394177ea4363fadbdb363d03aa363aacdfea996915d49d8c061fd2964` (identique porte P1). La lecture live de structure affiche 0 structure installée et ne reflète pas la projection ; la carte sidebar « Tenant context » reste sur « Select an organization in Workspaces ».
+- **Point 2b — PASS.** Rechargement à froid : écran de vérification de session, aucun flash de connexion, Dashboard restauré, même tenant, même VPM/SHA. Le FAIL partiel de l'étape 5 P1 est corrigé et prouvé.
+- **Point 2c — PASS.** Déconnexion fonctionnelle via le menu Profile du Web Desktop ; introuvable dans Garden Settings / Control Plane. Après déconnexion, rechargement = écran de connexion seul (test négatif PASS).
+- **Point 2d — PASS.** Mobile Back-Office : vraie projection VPM (103/69, liste complète), zéro compteur fictif.
+- **Point 3a — PASS.** Isolement test → opérateur prouvé : session de test `guindopapa3@gmail.com`, tenant « Papa Guindo Workspace · USR_310DB7DF0AEE470A82F6BE32 » / « Main Workspace · main », compteurs à 0, VPM « Aucun état simulé », aucune donnée ASPACE visible. Réserve : persona « AK — Amadou Kone » codé en dur dans la sidebar de la session de test.
+- **Point 3b côté test — PASS (tel que démontré).** Document Vault : envoi de `retest-isolation.txt` réussi, listé, contenu exact servi via lien sécurisé (bucket privé par workspace, liens 5 min). Capture de téléchargement navigateur échouée ; lecture prouvée par le contenu servi.
+- **Point 3b côté opérateur — BLOQUÉ (connexion), NON PROUVÉ.** Reconnexion Google opérateur arrêtée à l'étape du mot de passe ; saisie déclinée par le Capitaine (18:54). Absence du fichier dans les Documents opérateur non vérifiée. Intégrité ASPACE/Garden (103/69/SHA) prouvée plus tôt dans la même session (points 1–2).
+
+**Effet sur les 6 bloquants Day 1 (2026-11-28) :**
+1. Déconnexion : **requalifié** — fonctionne via le menu Profile du Web Desktop ; reste introuvable depuis Garden Settings / Control Plane.
+2. Crash ResizeObserver : non retesté dans cette session.
+3. Perte orgId / flash login : **corrigé par PR #6, prouvé au navigateur (2b).**
+4. Upload Storage privé : **prouvé côté test (3b)** ; absence côté opérateur non prouvée (connexion déclinée).
+5. Fausses métriques mobile : **corrigées par PR #6, prouvées au navigateur (2d).**
+6. Panneau Cerritos-HoloDeck : non retesté dans cette session.
+
+**Fusion :** PR #6 fusionnée le 2026-12-02 à 19:11 EST — merge `2015dbe4385afcfeaefa69bc4a3f014b84e3298b` (2 parents : `6267cae` + `ef4b242`, vrai merge) ; arbre du merge identique à celui du commit retesté ; CI « verify » verte sur `ef4b242` avant fusion ; déploiement Vercel du nouvel HEAD en success. PR #1 tête : `2015dbe` (656 commits, brouillon).
+
+**Gate Day 1 : toujours OPEN — non fermé.** Restes : contrôle d'absence côté opérateur (une saisie Google du Capitaine suffit) ; sauvegarde/restauration non démontrée ; compte Day1 d'origine toujours sans connexion utilisable, non réinitialisé ; anomalies restantes (sidebar Tenant context, divergence projection/structure, persona AK, caveats de gouvernance affichés).

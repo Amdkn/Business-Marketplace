@@ -1,7 +1,7 @@
 # Day 3 closure matrix — Enterprise Factory & Launch
 
 **Snapshot:** 2026-11-26 · Supabase project `swegnrvaxxgfrnshdpxx`  
-**Gate: OPEN — not accepted**
+**Cadre retiré le 2026-12-06 (décision du propriétaire) : plus de porte.** Ce document reste comme historique ; le travail suit [docs/BACKLOG.md](../BACKLOG.md).
 
 | Scope | Implemented evidence | Live / test evidence | Remaining acceptance | Status |
 |---|---|---|---|---|

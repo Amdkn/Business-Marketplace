@@ -33,6 +33,12 @@ describe('POST /api/lead', () => {
     expect(fetchMock.mock.calls[0][0]).toBe('https://x.supabase.co/rest/v1/landing_leads')
   })
 
+  it('rend 429 quand le frein de la base refuse', async () => {
+    vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co'); vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{"code":"P0001"}', { status: 400 })))
+    expect((await gestionnaire(req(valide))).status).toBe(429)
+  })
+
   it('rend 502 si Supabase refuse', async () => {
     vi.stubEnv('VITE_SUPABASE_URL', 'https://x.supabase.co'); vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'anon')
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('{}', { status: 401 })))

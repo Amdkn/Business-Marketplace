@@ -35,6 +35,13 @@ describe('verifierAcces', () => {
     expect(r?.status).toBe(503);
   });
 
+  it('REFUSE en preview Vercel quand aucun jeton n est configure', () => {
+    delete process.env.AGENT_API_TOKEN;
+    process.env.VERCEL_ENV = 'preview';
+    process.env.NODE_ENV = 'development';
+    expect(verifierAcces(req())?.status).toBe(503);
+  });
+
   it('ne dit pas pourquoi il refuse', () => {
     delete process.env.AGENT_API_TOKEN;
     process.env.VERCEL_ENV = 'production';

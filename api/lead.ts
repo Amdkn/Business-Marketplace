@@ -62,6 +62,11 @@ export async function gestionnaire(request: Request): Promise<Response> {
     body: JSON.stringify({ id, full_name: fullName, email, company, plan, notes, source: 'landing' }),
   })
   if (reponse.status !== 201) {
+    // Le frein de la base (trigger landing_leads_throttle) leve P0001.
+    const detail = (await reponse.json().catch(() => null)) as { code?: string } | null
+    if (detail?.code === 'P0001') {
+      return json(429, { error: 'Trop de demandes. Réessayez plus tard.' })
+    }
     return json(502, { error: 'La demande n’a pas pu être enregistrée.' })
   }
   return json(201, { reference: `LEAD-${id.slice(0, 8).toUpperCase()}` })

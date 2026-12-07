@@ -28,8 +28,20 @@ export interface Refus {
   message: string
 }
 
+/** Tout deploiement Vercel (production OU preview) est expose sur Internet :
+ *  seul le developpement local peut se passer de jeton. */
 function enProduction(): boolean {
-  return process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production'
+  return Boolean(process.env.VERCEL_ENV) || process.env.NODE_ENV === 'production'
+}
+
+/** Comparaison a temps constant : la duree ne revele pas le prefixe correct. */
+function egalATempsConstant(a: string, b: string): boolean {
+  const ea = new TextEncoder().encode(a)
+  const eb = new TextEncoder().encode(b)
+  let diff = ea.length ^ eb.length
+  const n = Math.max(ea.length, eb.length)
+  for (let i = 0; i < n; i++) diff |= (ea[i] ?? 0) ^ (eb[i] ?? 0)
+  return diff === 0
 }
 
 /** Rend `null` si la requete passe, ou le refus a renvoyer. */
@@ -47,7 +59,7 @@ export function verifierAcces(request: Request): Refus | null {
 
   const entete = request.headers.get('authorization') ?? ''
   const presente = entete.startsWith('Bearer ') ? entete.slice(7).trim() : ''
-  if (presente.length !== attendu.length || presente !== attendu) {
+  if (!egalATempsConstant(presente, attendu)) {
     return { status: 401, message: 'Authentification requise.' }
   }
   return null
